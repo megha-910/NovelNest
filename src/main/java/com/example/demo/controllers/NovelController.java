@@ -12,4 +12,9 @@ public class NovelController {
 	public String userProfile() {
 		return "Welcome Novel";
 	}
+	
+	@GetMapping("/nhome")
+	public String NovelDashboard() {
+		return "Welcome Novel dashboard";
+	}
 }
