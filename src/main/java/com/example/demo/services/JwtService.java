@@ -33,7 +33,7 @@ public class JwtService {
 	                .issuedAt(new Date())
 	                .expiration(
 	                        new Date(System.currentTimeMillis()
-	                                + 1000 * 60 * 30)
+	                                + 1000 * 60 * 60)
 	                )
 	                .signWith(key)
 	                .compact();

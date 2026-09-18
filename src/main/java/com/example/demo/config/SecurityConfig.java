@@ -17,8 +17,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.example.demo.services.CustomeUserDetailsService;
 
-
-
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -80,7 +78,9 @@ public class SecurityConfig {
 	                .requestMatchers(
 	                        "/auth/reg",
 	                        "/auth/verify-otp",
-	                        "/auth/login"
+	                        "/auth/login",
+	                        "/novel/all",
+	                        "/novel/getAll"
 	                        
 	                ).permitAll()
 
@@ -88,6 +88,10 @@ public class SecurityConfig {
 	                .requestMatchers("/novel/**")
 	                .hasRole("ADMIN")
 
+	                .requestMatchers("/cart/**")
+	                .hasAnyRole("USER")
+	                .requestMatchers("/order/**")
+	                .hasAnyRole("USER")
 	                // USER or ADMIN
 	                .requestMatchers("/user/**")
 	                .hasAnyRole("USER", "ADMIN")

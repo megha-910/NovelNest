@@ -12,7 +12,7 @@ public class OrderItem {
 	
 	    @Id
 	    @GeneratedValue(strategy = GenerationType.AUTO)
-	    private Long id;
+	    private Integer id;
 
 	    private int quantity;
 
@@ -33,7 +33,7 @@ public class OrderItem {
 			// TODO Auto-generated constructor stub
 		}
 
-		public OrderItem(Long id, int quantity, double price, Order1 order, Novel novel) {
+		public OrderItem(Integer id, int quantity, double price, Order1 order, Novel novel) {
 			super();
 			this.id = id;
 			this.quantity = quantity;
@@ -42,11 +42,11 @@ public class OrderItem {
 			this.novel = novel;
 		}
 
-		public Long getId() {
+		public Integer getId() {
 			return id;
 		}
 
-		public void setId(Long id) {
+		public void setId(Integer id) {
 			this.id = id;
 		}
 

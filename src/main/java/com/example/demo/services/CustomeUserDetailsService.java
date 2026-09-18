@@ -13,7 +13,8 @@ import com.example.demo.entities.User;
 import com.example.demo.repos.UserRepo;
 
 @Service
-public class CustomeUserDetailsService implements UserDetailsService {
+public class CustomeUserDetailsService implements 
+UserDetailsService {
 
          @Autowired
 		 private UserRepo userRepo;

@@ -3,6 +3,8 @@ package com.example.demo.entities;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -16,14 +18,17 @@ public class Cart {
 	
 	    @Id
 	    @GeneratedValue(strategy = GenerationType.AUTO)
-	    private Long id;
+	    private Integer id;
 
 	    // User ↔ Cart
 	    @OneToOne
+	    @JsonIgnore
 	    private User user;
 
 	    // Cart ↔ CartItem
-	    @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL)
+	    @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL
+	    		,  orphanRemoval = true)
+	    @JsonIgnore
 	    private List<CartItem> items = new ArrayList<>();
 
 		public Cart() {
@@ -31,18 +36,18 @@ public class Cart {
 			// TODO Auto-generated constructor stub
 		}
 
-		public Cart(Long id, User user, List<CartItem> items) {
+		public Cart(Integer id, User user, List<CartItem> items) {
 			super();
 			this.id = id;
 			this.user = user;
 			this.items = items;
 		}
 
-		public Long getId() {
+		public Integer getId() {
 			return id;
 		}
 
-		public void setId(Long id) {
+		public void setId(Integer id) {
 			this.id = id;
 		}
 
@@ -66,6 +71,8 @@ public class Cart {
 		public String toString() {
 			return "Cart [id=" + id + ", user=" + user + ", items=" + items + "]";
 		}
+
+		
 
 		
 	    

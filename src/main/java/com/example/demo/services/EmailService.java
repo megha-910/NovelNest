@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class EmailService {
-
 	@Autowired
 	private JavaMailSender mailSender;
 
@@ -20,14 +19,13 @@ public class EmailService {
 	    SimpleMailMessage message = new SimpleMailMessage();
 
 	    message.setFrom(sender);
-	    message.setTo(username);
+	    message.setTo(username);//email
 	    message.setSubject("OTP Verification");
 
 	    message.setText(
 	        "Your OTP is: " + otp +
 	        "\nThis OTP is valid for 5 minutes."
 	    );
-
 	    mailSender.send(message);
 	}
 

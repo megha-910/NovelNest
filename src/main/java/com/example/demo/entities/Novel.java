@@ -3,6 +3,8 @@ package com.example.demo.entities;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -14,24 +16,23 @@ public class Novel {
 
 	    @Id
 	    @GeneratedValue(strategy = GenerationType.AUTO)
-	    private Long id;
-
+	    private Integer id;
 	    private String title;
 	    private String description;
 	    private double price;
 	    private int stock;
 	    private String imageUrl;
-
 	    private String author;
-
 	    private String category;
-
+	    
 	    // Novel ↔ CartItem
 	    @OneToMany(mappedBy = "novel")
+	    @JsonIgnore
 	    private List<CartItem> cartItems = new ArrayList<>();
 
 	    // Novel ↔ OrderItem
 	    @OneToMany(mappedBy = "novel")
+	    @JsonIgnore
 	    private List<OrderItem> orderItems = new ArrayList<>();
 
 		public Novel() {
@@ -39,7 +40,7 @@ public class Novel {
 			// TODO Auto-generated constructor stub
 		}
 
-		public Novel(Long id, String title, String description, double price, int stock, String imageUrl, String author,
+		public Novel(Integer id, String title, String description, double price, int stock, String imageUrl, String author,
 				String category, List<CartItem> cartItems, List<OrderItem> orderItems) {
 			super();
 			this.id = id;
@@ -54,11 +55,11 @@ public class Novel {
 			this.orderItems = orderItems;
 		}
 
-		public Long getId() {
+		public Integer getId() {
 			return id;
 		}
 
-		public void setId(Long id) {
+		public void setId(Integer id) {
 			this.id = id;
 		}
 

@@ -9,6 +9,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,6 +24,7 @@ import com.example.demo.services.JwtService;
 	
 @RestController
 @RequestMapping("/auth")
+@CrossOrigin("http://localhost:5173")
 public class AuthController {
 
 	    @Autowired
@@ -72,7 +74,7 @@ public class AuthController {
 	        // User is not verified yet
 	        user.setVerified(false);
 
-	        userRepo.save(user);
+	        userRepo.save(user);//database
 
 	        // Send OTP
 	        emailService.sendOtp(
@@ -96,7 +98,7 @@ public class AuthController {
 	    public ResponseEntity<?> verifyOtp(
 	            @RequestBody OtpRequest request) {
 
-	        User user = userRepo
+	        User user = userRepo //database user
 	                .findByUsername(request.getUsername())
 	                .orElse(null);
 
@@ -129,8 +131,8 @@ public class AuthController {
 	                    ));
 	        }
 
-	        if (!user.getOtp()
-	                .equals(request.getOtp())) {
+	        if (!user.getOtp() //database otp
+	                .equals(request.getOtp())) {//fe otp
 
 	            return ResponseEntity
 	                    .badRequest()

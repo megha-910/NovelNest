@@ -12,13 +12,14 @@ public class CartItem {
 
 	    @Id
 	    @GeneratedValue(strategy = GenerationType.AUTO)
-	    private Long id;
+	    private Integer id;
 
 	    private int quantity;
 
 	    // Cart ↔ CartItem
 	    @ManyToOne
 	    @JoinColumn(name = "cart_id")
+	
 	    private Cart cart;
 
 	    // Novel ↔ CartItem
@@ -31,7 +32,7 @@ public class CartItem {
 			// TODO Auto-generated constructor stub
 		}
 
-		public CartItem(Long id, int quantity, Cart cart, Novel novel) {
+		public CartItem(Integer id, int quantity, Cart cart, Novel novel) {
 			super();
 			this.id = id;
 			this.quantity = quantity;
@@ -39,11 +40,11 @@ public class CartItem {
 			this.novel = novel;
 		}
 
-		public Long getId() {
+		public Integer getId() {
 			return id;
 		}
 
-		public void setId(Long id) {
+		public void setId(Integer id) {
 			this.id = id;
 		}
 

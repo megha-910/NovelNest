@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,30 +16,33 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 @Entity
-public class User {
-	
+public class User {	
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
+	@NotBlank(message = "Can not be blank")
 	private String username;
+	@NotBlank(message = "Can not be blank")
+	@Pattern(
+			regexp = 
+			"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&+=!]).{8,}$",
+			message = "Password must contain at least 8 characters, one uppercase, one lowercase, one digit and one special character"
+			)
 	private String password;
-	
-	    
 	   @Enumerated(EnumType.STRING)
 	   @Column(nullable = false)
 	   private Role role;  
-	   
-	   private String otp;
-
+	    private String otp;
 	    private LocalDateTime otpExpiry;
-
 	    private boolean verified = false;
 	    
 	    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+	    @JsonIgnore
 	    private Cart cart;
-
 	    // User ↔ Order
 	    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
 	    private List<Order1> orders = new ArrayList<>();

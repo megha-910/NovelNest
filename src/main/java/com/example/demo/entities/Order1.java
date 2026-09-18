@@ -3,6 +3,8 @@ package com.example.demo.entities;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -16,18 +18,26 @@ public class Order1 {
 	
 	    @Id
 	    @GeneratedValue(strategy = GenerationType.AUTO)
-	    private Long id;
+	    private Integer id;
 
 	    private double totalAmount;
 
 	    private String status;
+	    
+	    private String phone;
+	    private String address;
+	    private String city;
+	    private String state;
+	    private String pincode;
 
 	    // User ↔ Order
 	    @ManyToOne
+	    @JsonIgnore
 	    private User user;
 
 	    // Order ↔ OrderItem
 	    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+	    @JsonIgnore
 	    private List<OrderItem> items = new ArrayList<>();
 
 		public Order1() {
@@ -35,21 +45,26 @@ public class Order1 {
 			// TODO Auto-generated constructor stub
 		}
 
-		public Order1(Long id, double totalAmount, String status, User user, List<OrderItem> items) {
+		public Order1(Integer id, double totalAmount, String status, String phone, String address, String city,
+				String state, String pincode, User user, List<OrderItem> items) {
 			super();
 			this.id = id;
 			this.totalAmount = totalAmount;
 			this.status = status;
+			this.phone = phone;
+			this.address = address;
+			this.city = city;
+			this.state = state;
+			this.pincode = pincode;
 			this.user = user;
 			this.items = items;
 		}
-		
 
-		public Long getId() {
+		public Integer getId() {
 			return id;
 		}
 
-		public void setId(Long id) {
+		public void setId(Integer id) {
 			this.id = id;
 		}
 
@@ -67,6 +82,46 @@ public class Order1 {
 
 		public void setStatus(String status) {
 			this.status = status;
+		}
+
+		public String getPhone() {
+			return phone;
+		}
+
+		public void setPhone(String phone) {
+			this.phone = phone;
+		}
+
+		public String getAddress() {
+			return address;
+		}
+
+		public void setAddress(String address) {
+			this.address = address;
+		}
+
+		public String getCity() {
+			return city;
+		}
+
+		public void setCity(String city) {
+			this.city = city;
+		}
+
+		public String getState() {
+			return state;
+		}
+
+		public void setState(String state) {
+			this.state = state;
+		}
+
+		public String getPincode() {
+			return pincode;
+		}
+
+		public void setPincode(String pincode) {
+			this.pincode = pincode;
 		}
 
 		public User getUser() {
@@ -87,9 +142,14 @@ public class Order1 {
 
 		@Override
 		public String toString() {
-			return "Order [id=" + id + ", totalAmount=" + totalAmount + ", status=" + status + ", user=" + user
-					+ ", items=" + items + "]";
+			return "Order1 [id=" + id + ", totalAmount=" + totalAmount + ", status=" + status + ", phone=" + phone
+					+ ", address=" + address + ", city=" + city + ", state=" + state + ", pincode=" + pincode
+					+ ", user=" + user + ", items=" + items + "]";
 		}
+
+	    
+
+		
 	    
 	    
 
