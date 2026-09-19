@@ -9,12 +9,14 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -85,204 +87,217 @@ public class OrderController {
 	    }
 	 
 	    
-	    @PostMapping("/place-order")
-	    public ResponseEntity<?> placeOrder(
-	            @RequestBody Map<String, Object> data,
-	            Authentication authentication) {
+	    
+	    @PostMapping("/verify-payment")
+	    public ResponseEntity<?> verifyPayment(
+	            @RequestBody Map<String, String> request) {
 
 	        try {
 
-	            String username = authentication.getName();
+	            String razorpayOrderId =
+	                    request.get(
+	                            "razorpay_order_id");
 
-	            User user = userRepo.findByUsername(username)
-	                    .orElseThrow(() ->
-	                            new RuntimeException("User not found"));
+	            String razorpayPaymentId =
+	                    request.get(
+	                            "razorpay_payment_id");
 
-	            Cart cart = cartRepo.findByUserId(user.getId())
-	                    .orElseThrow(() ->
-	                            new RuntimeException("Cart not found"));
+	            String razorpaySignature =
+	                    request.get(
+	                            "razorpay_signature");
 
-	            if (cart.getItems() == null ||
-	                cart.getItems().isEmpty()) {
 
-	                return ResponseEntity.badRequest().body(
-	                        Map.of(
-	                                "success", false,
-	                                "message", "Cart is empty"
-	                        )
-	                );
+	            boolean verified =
+	                    oser.verifyPayment(
+	                            razorpayOrderId,
+	                            razorpayPaymentId,
+	                            razorpaySignature);
+
+
+	            if (!verified) {
+
+	                return ResponseEntity
+	                        .status(
+	                                HttpStatus.BAD_REQUEST)
+	                        .body(
+	                                "Payment verification failed");
 	            }
-
-
-	            double totalAmount = 0;
-
-	            // Create Order
-	            Order1 order = new Order1();
-
-	            order.setUser(user);
-	            order.setStatus("PAID");
-
-
-	            order.setPhone(
-	                    (String) data.get("phone"));
-
-	            order.setAddress(
-	                    (String) data.get("address"));
-
-	            order.setCity(
-	                    (String) data.get("city"));
-
-	            order.setState(
-	                    (String) data.get("state"));
-
-	            order.setPincode(
-	                    (String) data.get("pincode"));
-
-
-	            List<OrderItem> orderItems =
-	                    new ArrayList<>();
-
-
-	            // Cart → OrderItems
-	            for (CartItem cartItem : cart.getItems()) {
-
-	                Novel novel = cartItem.getNovel();
-
-	                if (novel.getStock() < cartItem.getQuantity()) {
-
-	                    return ResponseEntity.badRequest().body(
-	                            Map.of(
-	                                    "success", false,
-	                                    "message",
-	                                    "Insufficient stock for "
-	                                    + novel.getTitle()
-	                            )
-	                    );
-	                }
-
-
-	                double itemTotal =
-	                        novel.getPrice() *
-	                        cartItem.getQuantity();
-
-	                totalAmount += itemTotal;
-
-
-	                OrderItem orderItem =
-	                        new OrderItem();
-
-	                orderItem.setNovel(novel);
-
-	                orderItem.setQuantity(
-	                        cartItem.getQuantity());
-
-	                orderItem.setPrice(
-	                        novel.getPrice());
-
-	                orderItem.setOrder(order);
-
-	                orderItems.add(orderItem);
-
-
-	                // Reduce stock
-	                novel.setStock(
-	                        novel.getStock()
-	                        - cartItem.getQuantity());
-
-	                novelRepo.save(novel);
-	            }
-
-
-	            order.setTotalAmount(totalAmount);
-	            order.setItems(orderItems);
-
-
-	            // Save Order1
-	            Order1 savedOrder =
-	                    orderRepo.save(order);
-
-
-	            // =================================
-	            // DELETE CART ITEMS
-	            // =================================
-
-	            cart.getItems().clear();
-	            
-
-	            cartRepo.save(cart);
 
 
 	            return ResponseEntity.ok(
 	                    Map.of(
-	                            "success", true,
-	                            "message", "Order placed successfully",
-	                            "order", savedOrder
+	                            "success",
+	                            true,
+
+	                            "message",
+	                            "Payment verified successfully"
 	                    )
 	            );
-	            
-
 
 	        } catch (Exception e) {
 
 	            e.printStackTrace();
 
 	            return ResponseEntity
-	                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                    .status(
+	                            HttpStatus.BAD_REQUEST)
 	                    .body(
-	                            Map.of(
-	                                    "success", false,
-	                                    "message", e.getMessage()
-	                            )
-	                    );
+	                            e.getMessage());
 	        }
 	    }
+	    
+	    
+	    @PostMapping("/save-order")
+	    public ResponseEntity<?> saveOrder(
+	            @RequestBody Map<String, Object> request,
+	            Authentication authentication) {
 
-	  
-		 @DeleteMapping("/deleteItem/{id}")
-		 public Map<String,String> deleteItem(@PathVariable int id){
+	        try {
 
-		     oser.deleteItemId(id);
+	            String username =
+	                    authentication.getName();
 
-		     return Map.of("message","Item removed");
-		 }
-	  
 
-	@GetMapping("/my-orders")
-	public ResponseEntity<?> getMyOrders(
-	        Authentication authentication) {
+	            double totalAmount =
+	                    Double.parseDouble(
+	                            request
+	                                    .get("totalAmount")
+	                                    .toString());
 
-	    try {
+               String rid = (String) request.get("razorpayPaymentId");
+            		                         
+            		           
+	          
+	            Order1 order =
+	                    oser.saveOrder(
+	                            username,
+	                            totalAmount,
+	                            rid
+	                    		);
 
-	        String username =
-	            authentication.getName();
 
-	        List<Order1> orders =
-	            oser.getMyOrders(username);
+	            return ResponseEntity.ok(
+	                    order);
 
-	        return ResponseEntity.ok(orders);
+	        } catch (Exception e) {
 
-	    } catch (RuntimeException e) {
+	            e.printStackTrace();
 
-	        return ResponseEntity
-	                .status(HttpStatus.BAD_REQUEST)
-	                .body(e.getMessage());
+	            return ResponseEntity
+	                    .status(
+	                            HttpStatus.BAD_REQUEST)
+	                    .body(
+	                            e.getMessage());
+	        }
 	    }
-	}
-	
-	@GetMapping("/user/{userId}")
-	public ResponseEntity<?> getOrdersByUser(
-	        @PathVariable Integer userId) {
+	    
+		@GetMapping("/my-orders")
+		@PreAuthorize("hasRole('USER')")
+		public ResponseEntity<?> getMyOrders(
+		        Authentication authentication) {
 
-	    List<Order1> orders =
-	            oser.getOrdersByUser(userId);
+		    try {
 
-	    return ResponseEntity.ok(
-	            new ApiResponse(
-	                    true,
-	                    "Orders fetched successfully",
-	                    orders
-	            )
-	    );
-	}
+		        String username =
+		            authentication.getName();
+
+		        List<Order1> orders =
+		            oser.getMyOrders(username);
+
+		        return ResponseEntity.ok(orders);
+
+		    } catch (RuntimeException e) {
+
+		        return ResponseEntity
+		                .status(HttpStatus.BAD_REQUEST)
+		                .body(e.getMessage());
+		    }
+		}
+		
+		@PutMapping("/cancel/{orderId}")
+		public ResponseEntity<?> cancelOrder(
+		        @PathVariable Integer orderId,
+		        Authentication authentication) {
+
+		    try {
+		        String username = authentication.getName();
+
+		        Order1 order = oser.cancelOrder(orderId, username);
+
+		        return ResponseEntity.ok(
+		            Map.of(
+		                "message", "Order cancelled successfully",
+		                "order", order
+		            )
+		        );
+
+		    } catch (RuntimeException e) {
+		        return ResponseEntity
+		                .badRequest()
+		                .body(Map.of("message", e.getMessage()));
+		    }
+		}
+
+	    
+		@GetMapping("/allorders")
+		@PreAuthorize("hasRole('ADMIN')")
+		public ResponseEntity<?> allOrders(){
+			
+			List<Order1> li = oser.getAllOrders1();
+			 return ResponseEntity.ok(
+			            Map.of(
+			                "message", "Order cancelled successfully",
+			                "order", li
+			            )
+			        );
+		}
+		
+		@PutMapping("/status/{orderId}")
+		public ResponseEntity<?> updateOrderStatus(
+		        @PathVariable Integer orderId,
+		        @RequestBody Map<String, String> request) {
+
+		    try {
+
+		        String status = request.get("status");
+
+		        if (status == null || status.isBlank()) {
+		            return ResponseEntity
+		                    .badRequest()
+		                    .body(Map.of(
+		                            "message",
+		                            "Status is required"
+		                    ));
+		        }
+
+		        Order1 order =
+		                oser.updateOrderStatus(
+		                        orderId,
+		                        status.toUpperCase()
+		                );
+
+		        return ResponseEntity.ok(
+		                Map.of(
+		                        "message",
+		                        "Order status updated successfully",
+		                        "order",
+		                        order
+		                )
+		        );
+
+		    } catch (Exception e) {
+
+		        e.printStackTrace();
+
+		        return ResponseEntity
+		                .badRequest()
+		                .body(
+		                        Map.of(
+		                                "message",
+		                                e.getMessage()
+		                        )
+		                );
+		    }
+		}
   
 }

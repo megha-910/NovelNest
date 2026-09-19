@@ -205,10 +205,14 @@ public class AuthController {
 
 	        return ResponseEntity.ok(
 	                Map.of(
-	                    "message",
-	                    "Login successful",
-	                    "token",
-	                    token
+	                		"message",
+	                		"Login successful", 
+	                		"token",
+	                		token,
+	                		"id", 
+	                		dbUser.getId(), 
+	                		"role", 
+	                		dbUser.getRole()
 	                )
 	        );
 	    }

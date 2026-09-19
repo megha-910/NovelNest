@@ -29,6 +29,8 @@ public class Order1 {
 	    private String city;
 	    private String state;
 	    private String pincode;
+	    
+	    private String razorpayPaymentId;
 
 	    // User ↔ Order
 	    @ManyToOne
@@ -46,7 +48,7 @@ public class Order1 {
 		}
 
 		public Order1(Integer id, double totalAmount, String status, String phone, String address, String city,
-				String state, String pincode, User user, List<OrderItem> items) {
+				String state, String pincode, String razorpayPaymentId, User user, List<OrderItem> items) {
 			super();
 			this.id = id;
 			this.totalAmount = totalAmount;
@@ -56,6 +58,7 @@ public class Order1 {
 			this.city = city;
 			this.state = state;
 			this.pincode = pincode;
+			this.razorpayPaymentId = razorpayPaymentId;
 			this.user = user;
 			this.items = items;
 		}
@@ -124,6 +127,14 @@ public class Order1 {
 			this.pincode = pincode;
 		}
 
+		public String getRazorpayPaymentId() {
+			return razorpayPaymentId;
+		}
+
+		public void setRazorpayPaymentId(String razorpayPaymentId) {
+			this.razorpayPaymentId = razorpayPaymentId;
+		}
+
 		public User getUser() {
 			return user;
 		}
@@ -144,10 +155,8 @@ public class Order1 {
 		public String toString() {
 			return "Order1 [id=" + id + ", totalAmount=" + totalAmount + ", status=" + status + ", phone=" + phone
 					+ ", address=" + address + ", city=" + city + ", state=" + state + ", pincode=" + pincode
-					+ ", user=" + user + ", items=" + items + "]";
+					+ ", razorpayPaymentId=" + razorpayPaymentId + ", user=" + user + ", items=" + items + "]";
 		}
-
-	    
 
 		
 	    

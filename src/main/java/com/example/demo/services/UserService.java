@@ -31,6 +31,18 @@ public class UserService {
 	        userRepository.deleteById(id);
 	        return true;
 	    }
+	
+		public User toggleUserStatus(Integer userId) {
+
+		    User user = userRepository.findById(userId)
+		            .orElseThrow(() ->
+		                    new RuntimeException("User not found")
+		            );
+
+		    user.setActive(!user.isActive());
+
+		    return userRepository.save(user);
+		}
 }
 
 

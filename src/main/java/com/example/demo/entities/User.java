@@ -39,6 +39,7 @@ public class User {
 	    private String otp;
 	    private LocalDateTime otpExpiry;
 	    private boolean verified = false;
+	    private boolean active = true;
 	    
 	    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
 	    @JsonIgnore
@@ -143,6 +144,16 @@ public class User {
 			return "User [id=" + id + ", username=" + username + ", password=" + password + ", role=" + role + ", otp="
 					+ otp + ", otpExpiry=" + otpExpiry + ", verified=" + verified + ", cart=" + cart + ", orders="
 					+ orders + "]";
+		}
+
+		public boolean isActive() {
+			// TODO Auto-generated method stub
+			return active;
+		}
+
+		public void setActive(boolean b) {
+			// TODO Auto-generated method stub
+			this.active = b;
 		}
 	    
 

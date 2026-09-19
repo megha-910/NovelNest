@@ -46,12 +46,9 @@ public class OrderService {
 	            .orElseThrow(() ->
 	                new RuntimeException("User not found"));
 
-	    return orderRepo.findByUserOrderByIdDesc(user);
+	    return orderRepo.findByUserId(user.getId());
 	}
 
-	public void deleteItemId(int id) {
-		// TODO Auto-generated method stub	
-	}
 
 //	create order
 	
@@ -206,6 +203,271 @@ public class OrderService {
 		// TODO Auto-generated method stub
 		return orderRepo.findOrderByUserId(userId);
 	}
+
+		public boolean verifyPayment(
+		        String razorpayOrderId,
+		        String razorpayPaymentId,
+		        String razorpaySignature) {
+
+		    try {
+
+		        String payload =
+		                razorpayOrderId
+		                + "|"
+		                + razorpayPaymentId;
+
+		        String generatedSignature =
+		                hmacSha256(
+		                        payload,
+		                        razorpaySecret);
+
+		        return generatedSignature.equals(
+		                razorpaySignature);
+
+		    } catch (Exception e) {
+
+		        e.printStackTrace();
+
+		        return false;
+		    }
+		}
+	
+
+	private String hmacSha256(
+	        String data,
+	        String secret) throws Exception {
+
+	    javax.crypto.Mac mac =
+	            javax.crypto.Mac.getInstance(
+	                    "HmacSHA256");
+
+	    javax.crypto.spec.SecretKeySpec secretKey =
+	            new javax.crypto.spec.SecretKeySpec(
+	                    secret.getBytes(
+	                            java.nio.charset.StandardCharsets.UTF_8),
+	                    "HmacSHA256");
+
+	    mac.init(secretKey);
+
+	    byte[] hash =
+	            mac.doFinal(
+	                    data.getBytes(
+	                            java.nio.charset.StandardCharsets.UTF_8));
+
+	    StringBuilder hexString =
+	            new StringBuilder();
+
+	    for (byte b : hash) {
+
+	        String hex =
+	                Integer.toHexString(
+	                        0xff & b);
+
+	        if (hex.length() == 1) {
+	            hexString.append('0');
+	        }
+
+	        hexString.append(hex);
+	    }
+
+	    return hexString.toString();
+	}
+
+	public Order1 saveOrder(
+	        String username,
+	        double totalAmount,
+	        String rid
+			) {
+
+	    User user = userRepo
+	            .findByUsername(username)
+	            .orElseThrow(() ->
+	                    new RuntimeException(
+	                            "User not found"));
+
+	    Order1 order = new Order1();
+
+	    order.setUser(user);
+
+	    order.setTotalAmount(
+	            totalAmount);
+
+	    order.setStatus(
+	            "PAID");
+	    order.setRazorpayPaymentId(rid);
+
+	    return orderRepo.save(order);
+	}
+
+
+       
+		public Order1 cancelOrder(Integer orderId, String username) {
+
+		    User user = userRepo.findByUsername(username)
+		            .orElseThrow(() ->
+		                    new RuntimeException("User not found"));
+
+		    Order1 order = orderRepo.findById(orderId)
+		            .orElseThrow(() ->
+		                    new RuntimeException("Order not found"));
+
+		    // Check that this order belongs to logged-in user
+		    if (!order.getUser().getId().equals(user.getId())) {
+		        throw new RuntimeException("You cannot cancel this order");
+		    }
+
+		    // Check order status
+		    if ("CANCELLED".equals(order.getStatus())) {
+		        throw new RuntimeException("Order is already cancelled");
+		    }
+
+		    if ("DELIVERED".equals(order.getStatus())) {
+		        throw new RuntimeException(
+		                "Delivered order cannot be cancelled");
+		    }
+
+		    // Get Razorpay Payment ID
+		    String paymentId = order.getRazorpayPaymentId();
+
+		    if (paymentId == null || paymentId.isBlank()) {
+		        throw new RuntimeException(
+		                "Razorpay Payment ID not found");
+		    }
+
+		    try {
+
+		        // Create Razorpay client
+		        RazorpayClient razorpayClient =
+		                new RazorpayClient(
+		                        razorpayKey,
+		                        razorpaySecret
+		                );
+
+		        // Create refund request
+		        JSONObject refundRequest = new JSONObject();
+
+		        int refundAmount =
+		                (int) Math.round(
+		                        order.getTotalAmount() * 100
+		                );
+
+		        refundRequest.put("amount", refundAmount);
+
+		        // Refund payment
+		        com.razorpay.Refund refund =
+		                razorpayClient.payments.refund(
+		                        paymentId,
+		                        refundRequest
+		                );
+
+		        System.out.println(
+		                "Refund ID: " + refund.get("id")
+		        );
+
+		        // Update order status
+		        order.setStatus("REFUNDED");
+
+		        return orderRepo.save(order);
+
+		    } catch (RazorpayException e) {
+
+		        e.printStackTrace();
+
+		        throw new RuntimeException(
+		                "Refund failed: " + e.getMessage()
+		        );
+		    }
+		
+	  
+	}
+
+
+		public List<Order1> getAllOrders1() {
+			// TODO Auto-generated method stub
+			return orderRepo.findAll();
+		}
+
+		
+		public Order1 updateOrderStatus(
+		        Integer orderId,
+		        String newStatus) {
+
+		    Order1 order = orderRepo.findById(orderId)
+		            .orElseThrow(() ->
+		                    new RuntimeException(
+		                            "Order not found"
+		                    )
+		            );
+
+		    String currentStatus = order.getStatus();
+
+		    newStatus = newStatus.toUpperCase();
+
+		    // PAID → PROCESSING
+		    if ("PAID".equals(currentStatus)) {
+
+		        if (!"PROCESSING".equals(newStatus)) {
+		            throw new RuntimeException(
+		                    "PAID order can only move to PROCESSING"
+		            );
+		        }
+		    }
+
+		    // PROCESSING → SHIPPED
+		    else if ("PROCESSING".equals(currentStatus)) {
+
+		        if (!"SHIPPED".equals(newStatus)) {
+		            throw new RuntimeException(
+		                    "PROCESSING order can only move to SHIPPED"
+		            );
+		        }
+		    }
+
+		    // SHIPPED → DELIVERED
+		    else if ("SHIPPED".equals(currentStatus)) {
+
+		        if (!"DELIVERED".equals(newStatus)) {
+		            throw new RuntimeException(
+		                    "SHIPPED order can only move to DELIVERED"
+		            );
+		        }
+		    }
+
+		    // DELIVERED cannot change
+		    else if ("DELIVERED".equals(currentStatus)) {
+
+		        throw new RuntimeException(
+		                "Delivered order cannot be changed"
+		        );
+		    }
+
+		    // Cancelled/refunded cannot change
+		    else if ("CANCELLED".equals(currentStatus)
+		            || "REFUNDED".equals(currentStatus)) {
+
+		        throw new RuntimeException(
+		                "Cancelled or refunded order cannot be changed"
+		        );
+		    }
+
+		    else {
+
+		        throw new RuntimeException(
+		                "Invalid current order status: "
+		                        + currentStatus
+		        );
+		    }
+
+		    order.setStatus(newStatus);
+
+		    return orderRepo.save(order);
+		}
+		
+		
+		
+		
+	
+	
 
 	
 	 

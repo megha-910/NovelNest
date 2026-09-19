@@ -91,11 +91,12 @@ public class SecurityConfig {
 	                .requestMatchers("/cart/**")
 	                .hasAnyRole("USER")
 	                .requestMatchers("/order/**")
-	                .hasAnyRole("USER")
+	                .hasAnyRole("USER","ADMIN")
 	                // USER or ADMIN
 	                .requestMatchers("/user/**")
 	                .hasAnyRole("USER", "ADMIN")
 
+	                .requestMatchers("/admin/**").hasRole("ADMIN")
 	                // Everything else
 	                .anyRequest()
 	                .authenticated()
