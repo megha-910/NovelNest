@@ -32,6 +32,7 @@ public class JwtFilter  extends OncePerRequestFilter{
 			throws ServletException, IOException {
 		
 		
+		
 		  String path = request.getServletPath();
 
 		    // Public endpoints - no JWT required
@@ -80,19 +81,23 @@ public class JwtFilter  extends OncePerRequestFilter{
 	                                null,
 	                                userDetails.getAuthorities()
 	                        );
+	                
 
 	                authentication.setDetails(
 	                        new WebAuthenticationDetailsSource()
 	                                .buildDetails(request)
 	                );
 
+	                
 	                // 4. Store authentication
 	                SecurityContextHolder
 	                        .getContext()
 	                        .setAuthentication(authentication);
 	            }
+	           
 	        }
-
+	        
+   
 	        // 5. Continue filter chain
 	        filterChain.doFilter(request, response);
 		

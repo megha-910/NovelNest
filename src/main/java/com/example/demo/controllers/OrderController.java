@@ -43,7 +43,6 @@ public class OrderController {
 	
 	   @Autowired
 	   OrderService oser;
-	   
 
 	    @Autowired
 	    private UserRepo userRepo;
@@ -65,7 +64,6 @@ public class OrderController {
 	            Authentication authentication) {
 
 	        try {
-
 	            String username = authentication.getName();
 
 	            Map<String, Object> response =
@@ -172,7 +170,7 @@ public class OrderController {
 	                    oser.saveOrder(
 	                            username,
 	                            totalAmount,
-	                            rid
+	                            rid   //razorPayId
 	                    		);
 
 

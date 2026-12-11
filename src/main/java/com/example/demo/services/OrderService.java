@@ -53,9 +53,9 @@ public class OrderService {
 //	create order
 	
 	 private final String razorpayKey = 
-			 "rzp_test_Td4NZvVVUFK1Ew";
+			 "rzp_test_TfV3Rv9G4sGK0U";
 	 private final String razorpaySecret = 
-			 "YlgfSc973PBpI7YQqbYT3H0r";
+			 "gcLd9s8EfPAnU3y3nOAEiuDi";
 	
 	   public Map<String, Object> createRazorpayOrder(String username) throws RazorpayException {
 		// TODO Auto-generated method stub
